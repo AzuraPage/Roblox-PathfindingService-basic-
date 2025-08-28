@@ -1,0 +1,38 @@
+local PathfindingService = game:GetService("PathfindingService")
+local RootNpc = script.Parent.HumanoidRootPart -- replace for you npc rootpart
+local hum = script.Parent.Humanoid -- replace the humanoid of npc
+hum.WalkSpeed = 24 -- speed of npc
+local function getClosestPlayer() --get closet player
+	local closestPlayer = nil
+	local shortestDist = math.huge
+	for _, player in pairs(game.Players:GetPlayers()) do
+		if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			local targetPos = player.Character.HumanoidRootPart.Position
+			local dist = (targetPos - RootNpc.Position).Magnitude
+			if dist < shortestDist then
+				shortestDist = dist
+				closestPlayer = player.Character
+			end
+		end
+	end
+	return closestPlayer
+end
+
+local function followplayer()
+	while task.wait(0.01) do --cicles of update the pathfinding
+		local targetcharacter = getClosestPlayer()
+		if targetcharacter then
+			local targetpos = targetcharacter.HumanoidRootPart.Position
+			local path = PathfindingService:CreatePath()
+			path:ComputeAsync(RootNpc.Position,targetpos)
+			for i,waypoint in pairs(path:GetWaypoints()) do
+					hum:MoveTo(waypoint.Position)
+					hum.MoveToFinished:Wait()
+			end
+		end
+		
+	end
+
+end
+task.spawn(followplayer)
+--this script is basic (base), but you can edit and make more complex script
